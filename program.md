@@ -82,6 +82,29 @@ plays for them), `roster` (your picks so far), `round_index`,
 
 `tests/test_policy_honesty.py` enforces the mechanical parts of the above.
 
+## Enlarging the policy (encouraged this campaign)
+
+The current policy scores each offered player **in isolation** (a weighted sum of
+that player's own stats) and re-spins on a single flat threshold. You are
+explicitly encouraged to make decisions depend on the **whole game state**, not
+just the lone player:
+
+- **Roster/position context.** You can read your full `roster` and each offered
+  player's eligible `positions`, and probe `view.is_feasible(player)`. Consider
+  letting a player's value or the skip decision depend on *which positions your
+  roster still needs and how hard they are to fill*, rather than treating
+  position only as a yes/no feasibility gate. (Don't assume which positions are
+  scarce — discover it from outcomes.)
+- **State-dependent skipping.** The re-spin choice may depend on the round,
+  remaining skips, and how strong your roster already is — not just the current
+  offer.
+- **Within-game memory.** Use `view.cache` to track what you've seen this game.
+
+These are still bound by every rule above (no formula, no dataset, scalars-only
+cross-game knowledge). The point of this campaign is to test whether a
+roster-aware policy beats the current per-player one — so prefer hypotheses that
+use game state the current policy ignores, and let the P(82-0) numbers decide.
+
 ## Keep / discard protocol
 
 1. Read this file and the latest `results/EXPERIMENTS.md` (your own past runs).

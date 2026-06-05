@@ -206,3 +206,35 @@ falling while P(82-0) is non-monotone, and the BEST P(82-0) bar (48) sits where 
 average-maximizer would already think it is "too picky." Hoarding skips for safety
 (an average-friendly instinct) is exactly wrong here — spending the last skip on a
 weak fifth piece is what flips a near-miss into an 82-0.
+
+---
+
+## Richer-template campaign — NEGATIVE RESULT (validated out-of-sample)
+
+Tested (on branch `richer-policy-template`) whether a ROSTER/POSITION-AWARE policy
+beats the per-player champion for P(82-0). It does not.
+
+- Every roster-/position-aware lever regressed or was neutral: open-slot value
+  bonus, per-position grab premium (C/PG/SG/SF/PF), roster-strength-adaptive skip
+  bar, need-based stat weighting, open-slot tiebreak.
+- The only nominal gain was a *round-aware* skip bar (pickier in rounds 4-5):
+  3.140% -> 3.220% on seed 82. But that is below the ~0.15pp noise floor, so we
+  validated it on 5 seeds:
+
+  seed |  round-aware | flat-bar |  diff
+   82  |    3.220%    |  3.140%  | +0.080
+    7  |    3.160%    |  3.135%  | +0.025
+   13  |    3.455%    |  3.620%  | -0.165
+   99  |    3.040%    |  3.145%  | -0.105
+  123  |    3.145%    |  3.305%  | -0.160
+  mean diff: -0.065pp  => round-aware LOSES out-of-sample (seed-82 overfit).
+
+Conclusion: court position is NOT the binding scarcity; offer quality across the
+random draw is. Value-first picking + reactive late skipping already keeps lineups
+feasible, so steering toward "needed" positions only pulls picks off the
+value-maximizing player. The simpler flat-bar champion (Exp 29) is kept as the
+P(82-0) champion. Lesson: a single-seed gain under the noise floor must be checked
+on other seeds before it is believed.
+
+CHAMPION (unchanged): Exp 29 — weights(ppg1,rpg1,apg2,spg4,bpg4), bar=48, hoard=5,
+flex-tiebreak tol=3, P(82-0)=3.140%.

@@ -1,0 +1,9 @@
+# Python
+__pycache__/
+*.pyc
+
+# Loop scratch / backups
+*.bak
+
+# Input data: scraped from the live site, reproducible (see README). Not redistributed.
+players.json

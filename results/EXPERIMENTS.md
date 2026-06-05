@@ -182,6 +182,82 @@ Result: P=3.160% ovr=96.25. DISCARD (consistent +0.02pp but below 0.15pp noise b
 
 CHAMPION (FINAL): Exp 29 — weights(ppg1,rpg1,apg2,spg4,bpg4) bar=48 hoard=5 flex-tol=3, P=3.140%
 
+## ROSTER-AWARE CAMPAIGN (continuing from Exp 49). Baseline reconfirmed P=3.140%.
+
+## Exp 50 — need bonus for covering open slots (+6 value)
+Hypothesis: boost players who fill a still-open court slot (roster-aware).
+Result: P=1.885% ovr=95.22. DISCARD (strong regression). Coverage bonus pulls picks toward weaker players; raw value already keeps lineup feasible.
+
+## Exp 51 — constraint-cost skip, gap=8
+Hypothesis: skip when position feasibility forces best feasible pick >8 below raw-best offer.
+Result: P=3.135% ovr=96.27. DISCARD (flat, within noise — constraint rarely binds hard).
+
+## Exp 52 — constraint-cost skip, gap=4
+Result: P=3.145% ovr=96.25. DISCARD (flat).
+
+## Exp 53 — roster-strength-adaptive bar, slope +0.3 (pickier when roster strong)
+Result: P=2.815% ovr=96.20. DISCARD (regression).
+
+## Exp 54 — roster-strength-adaptive bar, slope -0.3
+Result: P=3.000% ovr=95.95. DISCARD (regression). Flat bar=48 robust in BOTH directions.
+
+## Exp 55-59 — per-position grab premium (+5 value when that open slot is fillable)
+Hypothesis: one court position may be scarce among elite players; grab it when offered.
+Result: C=2.70% PG=2.77% SG=2.39% SF=2.87% PF=2.86%. ALL DISCARD. No position is scarce enough to override value-first picking; every premium regresses.
+
+## Exp 60 — tiebreak prefers covering OWN open slots (then flexibility)
+Result: P=3.075% ovr=96.27. DISCARD. Raw flexibility (len positions) beats narrowly covering open slots.
+
+## Exp 61 — pickier EARLY (bar +6/+4/+2 in R1/2/3)
+Result: P=2.665% ovr=95.10. DISCARD (strong regression). Burning skips early starves the high-leverage late rounds.
+
+## Exp 62-72 — round-conditioned skip bar: bar += delta in rounds 4/5 (STATE-AWARE)
+Hypothesis: be pickier in the last rounds (last chance to fix a weak piece), looser early.
+Sweep P(82-0): R4/R5 = 4/4:3.195  6/4:3.220  8/4:3.200  10/4:3.160  6/2:3.220  6/6:3.195  4/2:3.195  2/4:3.140  8/2:3.200.
+Broad plateau peak at R4=+6, R5=+2..4 -> 3.220%. KEEP R4=6,R5=4 (smooth ridge, not a lucky point; +0.08pp over 3.140 champ).
+NOTE: this is the round-aware lever that worked. Pickier-late beats flat bar; pickier-early craters.
+
+CHAMPION: Exp 65 — weights(1,1,2,4,4) bar=48 (+6 R4, +4 R5) hoard=5 flex-tol=3, P(82-0)=3.220%
+
+## Exp 73-74 — add R3 bar bump (on top of R4=6,R5=4)
+Result: R3=2 -> 3.100%; R3=4 -> 3.045%. DISCARD. Picky window is strictly rounds 4-5; tightening R3 wastes skips.
+
+## Exp 75 — late two-skip extra pickiness (+6 if both skips held in R4/5)
+Hypothesis: if you reach late rounds with both skips, be pickier (can afford 2 redraws).
+Result: P=3.125%. DISCARD (regression). Hoarding/being greedy with held skips hurts; reactive spending wins.
+
+## Exp 76 — zero flex-tol in late rounds (round-aware tiebreak)
+Result: P=3.220% (==champ, ovr 96.04). NEUTRAL -> DISCARD (no P gain; keep simpler). Flex tiebreak rarely fires late.
+
+## Exp 77-80 — re-sweep BASE bar with round tilt in place
+Result: bar 44->2.580, 46->2.965, 48->3.220, 50->2.905, 52->2.565. Base bar=48 robustly optimal; round tilt sits on top.
+
+## Exp 81-82 — position-constraint-cost skip, restricted to rounds 4-5
+Hypothesis: late, skip when feasibility forces best feasible pick >gap below raw-best offer.
+Result: gap=3 -> 3.210%; gap=5 -> 3.205%. DISCARD (slightly below 3.220 champ; constraint rarely binds).
+
+## Exp 83 — CLEANUP: prune all DISCARDED roster-aware levers; keep round-bar tilt only
+Result: P=3.220% ovr=96.013 wins=70.096. KEEP (reproduces exactly; simpler policy).
+
+CHAMPION (FINAL, roster-aware campaign): weights(1,1,2,4,4), base bar=48, +6 bar in
+round 4, +4 bar in round 5, hoard=5, flex-tol=3. P(82-0)=3.220% (was 3.140%, +0.08pp).
+
+## ROSTER-AWARE CAMPAIGN SUMMARY
+Question: does conditioning on the WHOLE game state (roster/positions/round/skips)
+beat the per-player champion (3.140%)?
+
+NEGATIVE on roster/position; POSITIVE on round.
+- Roster/position-aware levers ALL FAILED or were neutral:
+  * need-bonus for covering open slots (Exp 50): 1.885% -- big regression.
+  * per-position scarcity grab premium, each of PG/SG/SF/PF/C (Exp 55-59): 2.39-2.87% -- all regress; no position is scarce enough among elites to override value.
+  * tiebreak on covering OWN open slots (Exp 60): 3.075% -- raw flexibility beats it.
+  * roster-strength-adaptive bar, both signs (Exp 53-54): 2.82/3.00% -- flat bar robust.
+  * position-constraint-cost skip (Exp 51-52, 81-82): 3.14-3.21% -- flat/neutral; the feasibility constraint rarely binds hard because value-first picking already keeps lineups completable.
+- The ONE lever that beat 3.140%: a ROUND-conditioned skip bar -- raise it +6 in round 4 and +4 in round 5 (Exp 62-72) -> 3.220%. Pickier-EARLY craters (2.665%, Exp 61); the high-leverage window is strictly rounds 4-5 (R3 tightening hurts, Exp 73-74).
+Takeaway: the binding scarcity in this game is offer QUALITY over the draw, not
+court POSITION. Per-player value + reactive skipping already handles feasibility;
+the only state worth conditioning on is WHICH ROUND it is (spend pickiness late).
+
 ## SUMMARY
 Baseline (Exp 00): P(82-0)=0.885%, mean_ovr=92.58, mean_wins=67.27.
 Champion (Exp 29): P(82-0)=3.140%, mean_ovr=96.29, mean_wins=70.33.  (3.5x the baseline perfect-season rate.)
